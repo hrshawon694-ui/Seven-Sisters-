@@ -142,4 +142,3 @@ export const MapLayer: React.FC<{ t: number; P: Projector; events: Ev[] }> = ({ 
   );
 };
 
-    
