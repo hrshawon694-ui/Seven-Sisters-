@@ -52,8 +52,8 @@ const arrowShape = (a: Pt, b: Pt, f: number, color: string, width: number) => {
   );
 };
 
-const LineEv: React.FC<{ e: Ev; t: number; P: Projector }> = ({ e, t, P }) => {
-  let src: Pt[] = (typeof e.pts === 'string' ? LINES[e.pts] : e.pts).map(([x, y]: Pt) => [x, y + (e.dy ?? 0)] as Pt);
+  const LineEv: React.FC<{ e: Ev; t: number; P: Projector }> = ({ e, t, P }) => {  
+  let src: Pt[] = ((typeof e.pts === 'string' ? LINES[e.pts] : e.pts) || []).map(([x, y]: Pt) => [x, y + (e.dy ?? 0)] as Pt);
   if (e.rev) src = [...src].reverse();
   const pr = src.map(([x, y]) => P.flat(x, y));
   const f = easeInOutCubic(prog(t - e.t0, 0, e.draw));
