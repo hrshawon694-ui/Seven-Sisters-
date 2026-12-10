@@ -1,0 +1,23 @@
+{
+  "name": "seven-sisters-map",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts SevenSisters out/seven-sisters.mp4",
+    "render:preview": "remotion render src/index.ts SevenSisters out/preview.mp4 --frames=0-299",
+    "data": "node scripts/fetch-geo.mjs",
+    "check": "node --experimental-strip-types scripts/validate.mts", "storyboard": "node --experimental-strip-types scripts/storyboard.mts"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/google-fonts": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "typescript": "^5.4.0"
+  }
+}
