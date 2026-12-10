@@ -1,0 +1,42 @@
+name: Render Seven Sisters Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Organize project folders
+        run: |
+          mkdir -p src/components src/engine src/geo public scripts
+          mv map.tsx ui.tsx overlay.tsx src/components/ 2>/dev/null || true
+          mv geo.ts math.ts src/engine/ 2>/dev/null || true
+          mv fallback.ts generated.json src/geo/ 2>/dev/null || true
+          mv cues.ts index.ts font.ts config.ts Video.tsx Root.tsx src/ 2>/dev/null || true
+          mv voice.mp3 public/ 2>/dev/null || true
+          mv storyboard.mts validate.mts fetch-geo.mjs scripts/ 2>/dev/null || true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Remotion Browser
+        run: npx remotion browser ensure
+
+      - name: Render Video
+        run: npm run render
+
+      - name: Upload Rendered Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: seven-sisters-video
+          path: out/
+          
