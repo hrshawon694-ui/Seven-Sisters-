@@ -144,4 +144,63 @@ export const MapLayer: React.FC<{ t: number; P: Projector; events: Ev[] }> = ({ 
 
 const MajuliEv: React.FC<{ e: Ev; t: number; P: Projector }> = ({ e, t, P }) => {
   const majRings = rings('majuli');
+    if (!majRings || !majRings.length) return null;
+  const ring = majRings[0];
+  const s = 1 - 0.24 * easeInOutCubic(prog(t, e.shrinkAt, e.shrinkFor));
+  const shr = ring.map(([x, y]) => [lerp(MAJULI_C[0], x, s), lerp(MAJULI_C[1], y, s)] as Pt);
+  const fa = prog(t - e.t0, 0, 0.6) * outA(e, t);
+  return (
+    <g opacity={fa}>
+      <path d={ringPath(P, ring)} fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={3} strokeDasharray="10 10" />
+      <path d={ringPath(P, shr)} fill={C.teal} fillOpacity={0.6} stroke={C.teal} strokeWidth={5} />
+    </g>
+  );
+};
+
+const Pinch: React.FC<{ e: Ev; t: number; P: Projector }> = ({ e, t, P }) => {
+  const p = t - e.t0, f = easeInOutCubic(prog(p, 0, 1.3)), a = outA(e, t, 0.3);
+  const y = e.y;
+  const W0 = P.flat(87.45, y), W1 = P.flat(88.03, y), E0 = P.flat(89.75, y), E1 = P.flat(88.5, y);
+  const sh = Math.sin(t * 40) * (p > 1.5 ? 3 : 0);
+  return <g opacity={a} transform={`translate(${sh} 0)`}>{arrowShape(W0, W1, f, C.text, 14)}{arrowShape(E0, E1, f, C.text, 14)}</g>;
+};
+
+const Crack: React.FC<{ e: Ev; t: number; P: Projector }> = ({ e, t, P }) => {
+  const f = prog(t - e.t0, 0, 0.6);
+  const pts: Pt[] = Array.from({ length: 9 }, (_, i) => P.flat(88.12 + (0.25 * i) / 8, e.y + (i % 2 ? 0.035 : -0.035)));
+  const s = sliceLine(pts, f);
+  const d = s.pts.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join('');
+  const flick = 0.6 + 0.4 * Math.sin(t * 50);
+  return <g opacity={outA(e, t, 0.3) * flick}><path d={d} stroke={C.corridor} strokeWidth={16} fill="none" filter="url(#glow)" /><path d={d} stroke="#fff" strokeWidth={5} fill="none" strokeLinejoin="miter" /></g>;
+};
+
+const ScaleEv: React.FC<{ e: Ev; t: number; P: Projector }> = ({ e, t, P }) => {
+  const linePts = LINES[e.line];
+  if (!linePts || linePts.length < 2) return null;
+  const [a, b] = linePts.map(([x, y]) => P.flat(x, y)) as [Pt, Pt];
+  const f = easeInOutCubic(prog(t - e.t0, 0, 1.2));
+  const x = lerp(a[0], b[0], f);
+  return (
+    <g opacity={outA(e, t)}>
+      <line x1={a[0]} y1={a[1]} x2={x} y2={b[1]} stroke={C.bg} strokeWidth={11} strokeLinecap="round" opacity={0.6} />
+      <line x1={a[0]} y1={a[1]} x2={x} y2={b[1]} stroke={C.num} strokeWidth={6} strokeLinecap="round" />
+      {[a[0], x].map((px, i) => <line key={i} x1={px} y1={a[1] - 26} x2={px} y2={a[1] + 26} stroke={C.num} strokeWidth={6} strokeLinecap="round" />)}
+    </g>
+  );
+};
+
+const Barrier: React.FC<{ e: Ev; t: number; P: Projector }> = ({ e, t, P }) => {
+  const p = t - e.t0;
+  const a = P.flat(91.2518, 23.815), b = P.flat(91.2518, 23.88);
+  const f = prog(p, 0, 0.5), g = prog(t, e.bridgeAt, 0.5);
+  const s1 = P.flat(91.2638, 23.8405), s2 = P.flat(91.2398, 23.8555);
+  const mx = (s1[0] + s2[0]) / 2, my = (s1[1] + s2[1]) / 2 - 56;
+  return (
+    <g opacity={outA(e, t, 0.3)}>
+      <line x1={a[0]} y1={a[1]} x2={lerp(a[0], b[0], f)} y2={lerp(a[1], b[1], f)} stroke={C.corridor} strokeWidth={8} strokeDasharray="14 10" />
+      {g > 0 && <path d={`M${s1[0]} ${s1[1]}Q${mx} ${my} ${s2[0]} ${s2[1]}`} fill="none" stroke={C.num} strokeWidth={10} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - g} />}
+    </g>
+  );
+};
+
   
